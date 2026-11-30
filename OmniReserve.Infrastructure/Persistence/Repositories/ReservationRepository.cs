@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using OmniReserve.Application.Common.Interfaces;
 using OmniReserve.Domain.Entities;
+using OmniReserve.Infrastructure.Persistence;
 
 namespace OmniReserve.Infrastructure.Persistence.Repositories;
 
@@ -15,10 +16,19 @@ public class ReservationRepository : IReservationRepository
 
     public async Task<Reservation?> GetReservationWithDetailsAsync(Guid id)
     {
-        // El orden de los Include no altera el resultado (LEFT JOINs)
         return await _context.Reservations
             .Include(r => r.User)
             .Include(r => r.Room)
             .FirstOrDefaultAsync(r => r.Id == id);
+    }
+
+    public async Task<bool> IsRoomAvailableAsync(Guid roomId, DateTime start, DateTime end)
+    {
+        bool isOccupied = await _context.Reservations
+            .AnyAsync(r => r.RoomId == roomId &&
+                           r.StartDate < end &&
+                           r.EndDate > start);
+
+        return !isOccupied;
     }
 }
