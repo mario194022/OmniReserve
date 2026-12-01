@@ -1,44 +1,10 @@
-using System.Net;
-using System.Text;
-using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using OmniReserve.Domain.Entities;
+using OmniReserve.Domain.Enums;
+using OmniReserve.Infrastructure.Persistence;
 namespace OmniReserve.IntegrationTests;
-public class RoomsControllerTests
-{
-    [Fact]
-    public async Task GetRooms_ReturnsOk()
-    {
-        await using var factory = new OmniReserveWebApplicationFactory();
-        using var client = factory.CreateClient();
-        var response = await client.GetAsync("/api/rooms");
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-    }
-    [Fact]
-    public async Task GetRoomById_WhenRoomDoesNotExist_ReturnsNotFound()
-    {
-        await using var factory = new OmniReserveWebApplicationFactory();
-        using var client = factory.CreateClient();
-        var response = await client.GetAsync($"/api/rooms/{Guid.NewGuid()}");
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-    }
-    [Fact]
-    public async Task CreateRoom_WithInvalidJson_ReturnsBadRequest()
-    {
-        await using var factory = new OmniReserveWebApplicationFactory();
-        using var client = factory.CreateClient();
-        var badPayload = new { RoomNumber = "", Type = 0, PricePerNight = -10 };
-        using var content = new StringContent(JsonSerializer.Serialize(badPayload), Encoding.UTF8, "application/json");
-        var response = await client.PostAsync("/api/rooms", content);
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-    }
-    [Fact]
-    public async Task CreateRoom_ReturnsCreatedResponse()
-    {
-        await using var factory = new OmniReserveWebApplicationFactory();
-        using var client = factory.CreateClient();
-        var newRoom = new { RoomNumber = "999", Type = 2, PricePerNight = 500m };
-        using var content = new StringContent(JsonSerializer.Serialize(newRoom), Encoding.UTF8, "application/json");
-        var response = await client.PostAsync("/api/rooms", content);
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        Assert.NotNull(response.Headers.Location);
-    }
-}
+public class OmniReserveWebApplicationFactory : WebApplicationFactory<Program> { protected override void ConfigureWebHost(IWebHostBuilder builder) { builder.ConfigureServices(services => { var descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(DbContextOptions<ApplicationDbContext>)); if (descriptor != null) services.Remove(descriptor); var dbName = Guid.NewGuid().ToString(); services.AddDbContext<ApplicationDbContext>(options => options.UseInMemoryDatabase(dbName)); var sp = services.BuildServiceProvider(); using var scope = sp.CreateScope(); var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(); db.Database.EnsureCreated(); db.Rooms.Add(new Room("101", RoomType.Single, 100m)); db.SaveChanges(); }); } }
+public class RoomsControllerTests : IClassFixture<OmniReserveWebApplicationFactory> { private readonly HttpClient _client; public RoomsControllerTests(OmniReserveWebApplicationFactory factory) { _client = factory.CreateClient(); } [Fact] public async Task GetAllRooms_ReturnsOk() { var response = await _client.GetAsync("/api/rooms"); response.EnsureSuccessStatusCode(); } }

@@ -1,0 +1,7 @@
+using Microsoft.EntityFrameworkCore;
+using OmniReserve.Application.Common.Interfaces;
+using OmniReserve.Domain.Entities;
+using OmniReserve.Infrastructure.Persistence;
+namespace OmniReserve.Infrastructure.Repositories;
+public class ReservationRepository : IReservationRepository { private readonly ApplicationDbContext _context; public ReservationRepository(ApplicationDbContext context) { _context = context; } public async Task<bool> IsRoomAvailableAsync(Guid roomId, DateTime startDate, DateTime endDate, CancellationToken ct = default) => !await _context.Reservations.AnyAsync(r => r.RoomId == roomId && startDate < r.EndDate && endDate > r.StartDate, ct); public async Task AddAsync(Reservation reservation, CancellationToken ct = default) { await _context.Reservations.AddAsync(reservation, ct); await _context.SaveChangesAsync(ct); } }
+public class RoomRepository : IRoomRepository { private readonly ApplicationDbContext _context; public RoomRepository(ApplicationDbContext context) { _context = context; } public async Task<List<Room>> GetAllAsync(CancellationToken ct = default) => await _context.Rooms.AsNoTracking().ToListAsync(ct); public async Task<Room?> GetByIdAsync(Guid id, CancellationToken ct = default) => await _context.Rooms.FindAsync(new object[] { id }, ct); public async Task AddAsync(Room room, CancellationToken ct = default) { await _context.Rooms.AddAsync(room, ct); await _context.SaveChangesAsync(ct); } }

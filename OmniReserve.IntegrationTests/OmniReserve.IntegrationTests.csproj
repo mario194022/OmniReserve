@@ -24,7 +24,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\OmniReserve.Api\OmniReserve.Api.csproj" />
+    <ProjectReference Include="..\OmniReserve.Application\OmniReserve.Application.csproj" />
     <ProjectReference Include="..\OmniReserve.Infrastructure\OmniReserve.Infrastructure.csproj" />
+    <ProjectReference Include="..\OmniReserve.Domain\OmniReserve.Domain.csproj" />
   </ItemGroup>
 
 </Project>
