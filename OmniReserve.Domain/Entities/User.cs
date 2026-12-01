@@ -1,1 +1,12 @@
-using OmniReserve.Domain.Enums; namespace OmniReserve.Domain.Entities; public class User { public Guid Id { get; set; } = Guid.NewGuid(); public string Email { get; set; } = ""; public string PasswordHash { get; set; } = ""; public Role Role { get; set; } = Role.User; }
+using OmniReserve.Domain.Enums;
+
+namespace OmniReserve.Domain.Entities;
+
+public class User
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Name { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string PasswordHash { get; set; } = string.Empty;
+    public Role Role { get; set; } = Role.User;
+}
