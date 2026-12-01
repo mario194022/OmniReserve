@@ -22,17 +22,6 @@ public class RoomsController : ControllerBase {
     /// </summary>
     /// <param name="command">Estructura de datos JSON con el Numero, Tipo y Precio.</param>
     /// <returns>El identificador unico de la habitacion recien creada.</returns>
-    /// <remarks>
-    /// Ejemplo de cuerpo (body):
-    ///
-    ///     POST /api/rooms
-    ///     {
-    ///        "roomNumber": "202",
-    ///        "type": 2,
-    ///        "pricePerNight": 250.0
-    ///     }
-    ///
-    /// </remarks>
     [HttpPost]
     [Authorize(Roles = "Admin")]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
