@@ -30,4 +30,15 @@ public class RoomsControllerTests
         var response = await client.PostAsync("/api/rooms", content);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+    [Fact]
+    public async Task CreateRoom_ReturnsCreatedResponse()
+    {
+        await using var factory = new OmniReserveWebApplicationFactory();
+        using var client = factory.CreateClient();
+        var newRoom = new { RoomNumber = "999", Type = 2, PricePerNight = 500m };
+        using var content = new StringContent(JsonSerializer.Serialize(newRoom), Encoding.UTF8, "application/json");
+        var response = await client.PostAsync("/api/rooms", content);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.NotNull(response.Headers.Location);
+    }
 }
