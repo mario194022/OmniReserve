@@ -3,6 +3,8 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OmniReserve.Application.Reservations.Commands.CreateReservation;
+using OmniReserve.Application.Reservations.Queries.GetAllReservations;
+using OmniReserve.Domain.Constants;
 
 namespace OmniReserve.Api.Controllers;
 
@@ -21,6 +23,16 @@ public class ReservationsController : ControllerBase
     public ReservationsController(IMediator mediator)
     {
         _mediator = mediator;
+    }
+
+    [HttpGet("all")]
+    [Authorize(Roles = Roles.Admin)]
+    public async Task<IActionResult> GetAllReservations()
+    {
+        var query = new GetAllReservationsQuery();
+        var reservations = await _mediator.Send(query);
+
+        return Ok(reservations);
     }
 
     [HttpPost]
