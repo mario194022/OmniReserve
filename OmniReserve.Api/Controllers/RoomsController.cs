@@ -1,33 +1,17 @@
 using Microsoft.AspNetCore.Mvc;
+using OmniReserve.Application.Common.Interfaces;
 using OmniReserve.Application.Rooms.DTOs;
-
+using OmniReserve.Domain.Entities;
+using OmniReserve.Domain.Enums;
 namespace OmniReserve.Api.Controllers;
-
 [ApiController]
 [Route("api/[controller]")]
-public class RoomsController : ControllerBase
+public class RoomsController(IRoomRepository roomRepository) : ControllerBase
 {
-    private static readonly List<RoomDto> Rooms =
-    [
-        new(Guid.Parse("11111111-1111-1111-1111-111111111111"), "101", 1, 90.00m),
-        new(Guid.Parse("22222222-2222-2222-2222-222222222222"), "202", 2, 145.00m)
-    ];
-
     [HttpGet]
-    public ActionResult<IEnumerable<RoomDto>> GetAll() => Ok(Rooms);
-
+    public async Task<ActionResult<IEnumerable<RoomDto>>> GetAll(CancellationToken ct) => Ok((await roomRepository.GetAllAsync(ct)).Select(r => new RoomDto(r.Id, r.RoomNumber, (int)r.Type, r.PricePerNight)));
     [HttpGet("{id:guid}")]
-    public ActionResult<RoomDto> GetById(Guid id)
-    {
-        var room = Rooms.FirstOrDefault(r => r.Id == id);
-        return room is null ? NotFound() : Ok(room);
-    }
-
+    public async Task<ActionResult<RoomDto>> GetById(Guid id, CancellationToken ct) { var r = await roomRepository.GetByIdAsync(id, ct); return r is null ? NotFound() : Ok(new RoomDto(r.Id, r.RoomNumber, (int)r.Type, r.PricePerNight)); }
     [HttpPost]
-    public ActionResult<RoomDto> Create([FromBody] CreateRoomRequest request)
-    {
-        var created = new RoomDto(Guid.NewGuid(), request.RoomNumber, request.Type, request.PricePerNight);
-        Rooms.Add(created);
-        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
-    }
+    public async Task<ActionResult<RoomDto>> Create([FromBody] CreateRoomRequest req, CancellationToken ct) { var r = new Room(req.RoomNumber, (RoomType)req.Type, req.PricePerNight); await roomRepository.AddAsync(r, ct); var dto = new RoomDto(r.Id, r.RoomNumber, (int)r.Type, r.PricePerNight); return CreatedAtAction(nameof(GetById), new { id = dto.Id }, dto); }
 }
