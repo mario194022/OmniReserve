@@ -1,7 +1,5 @@
 using OmniReserve.Domain.ValueObjects;
-
 namespace OmniReserve.Domain.Entities;
-
 public class User
 {
     public Guid Id { get; init; } = Guid.NewGuid();

@@ -1,7 +1,5 @@
 using OmniReserve.Application.Common.Interfaces;
-
 namespace OmniReserve.Infrastructure.Security;
-
 public class BCryptPasswordHasher : IPasswordHasher
 {
     public string Hash(string password) => BCrypt.Net.BCrypt.HashPassword(password);
