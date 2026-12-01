@@ -1,1 +1,3 @@
-namespace OmniReserve.Domain.Enums; public enum Role { User = 1, Admin = 2 }
+namespace OmniReserve.Domain.Enums;
+
+public enum Role { User = 1, Admin = 2 }
