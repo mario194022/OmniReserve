@@ -1,7 +1,1 @@
-using OmniReserve.Application.Common.Interfaces;
-namespace OmniReserve.Infrastructure.Security;
-public class BCryptPasswordHasher : IPasswordHasher
-{
-    public string Hash(string password) => BCrypt.Net.BCrypt.HashPassword(password);
-    public bool Verify(string password, string hash) => BCrypt.Net.BCrypt.Verify(password, hash);
-}
+using OmniReserve.Application.Common.Interfaces; namespace OmniReserve.Infrastructure.Security; public sealed class BCryptPasswordHasher : IPasswordHasher { public string Hash(string p) => BCrypt.Net.BCrypt.HashPassword(p); public bool Verify(string p, string h) => BCrypt.Net.BCrypt.Verify(p, h); }

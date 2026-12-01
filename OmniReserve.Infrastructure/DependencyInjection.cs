@@ -1,17 +1,1 @@
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using OmniReserve.Application.Common.Interfaces;
-using OmniReserve.Infrastructure.Security;
-
-namespace OmniReserve.Infrastructure;
-
-public static class DependencyInjection
-{
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
-    {
-        services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
-        services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
-        services.AddScoped<IJwtProvider, JwtProvider>();
-        return services;
-    }
-}
+using Microsoft.EntityFrameworkCore; using Microsoft.Extensions.Configuration; using Microsoft.Extensions.DependencyInjection; using OmniReserve.Application.Common.Interfaces; using OmniReserve.Infrastructure.Persistence; using OmniReserve.Infrastructure.Security; namespace OmniReserve.Infrastructure; public static class DependencyInjection { public static IServiceCollection AddInfrastructure(this IServiceCollection s, IConfiguration c) { s.AddDbContext<ApplicationDbContext>(o => o.UseNpgsql(c.GetConnectionString("OmniReserveDb"))); s.Configure<JwtSettings>(c.GetSection(JwtSettings.SectionName)); s.AddScoped<IPasswordHasher, BCryptPasswordHasher>(); s.AddScoped<IJwtProvider, JwtProvider>(); s.AddStackExchangeRedisCache(o => { o.Configuration = c.GetConnectionString("RedisConnection"); o.InstanceName = "OmniReserve_"; }); return s; } }
