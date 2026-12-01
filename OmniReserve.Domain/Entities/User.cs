@@ -4,16 +4,7 @@ namespace OmniReserve.Domain.Entities;
 
 public class User
 {
-    public Guid Id { get; private set; }
-    public string Name { get; private set; }
-    public EmailAddress Email { get; private set; }
-    public string PasswordHash { get; private set; }
-
-    public User(string name, EmailAddress email, string passwordHash)
-    {
-        Id = Guid.NewGuid();
-        Name = name;
-        Email = email;
-        PasswordHash = passwordHash;
-    }
+    public Guid Id { get; init; } = Guid.NewGuid();
+    public Email Email { get; init; } = null!;
+    public string PasswordHash { get; init; } = null!;
 }
